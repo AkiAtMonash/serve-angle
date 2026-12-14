@@ -14,8 +14,12 @@ const store = {
   get: (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } },
   set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* private mode: settings just don't stick */ } },
 };
-// 送信先は drive-url.js だけ。URLらしくなければ送信しない（クリップはスマホに残る）。
-const driveUrl = () => (DRIVE_URL.startsWith("https://") ? DRIVE_URL.trim() : "");
+// 送信先は、スマホで入れた URL（localStorage）か drive-url.js の URL。URLらしくなければ送信しない
+// （クリップはスマホに残る）。URL は鍵なので、リポジトリには書かない。
+const driveUrl = () => {
+  const u = String(store.get("driveUrl", "") || DRIVE_URL).trim();
+  return u.startsWith("https://") ? u : "";
+};
 
 // A phone on a weak connection drops a request now and then: try again before giving up, because
 // without refs.json the home screen has nothing to show.
@@ -1007,6 +1011,13 @@ async function updateClips() {
   if (rec === null && $("shoot").classList.contains("on")) $("recInfo").textContent = n ? `未送信 ${n}件` : "";
 }
 $("sendBtn").onclick = () => uploadClips();
+// Sending needs the web app URL of each person's own Apps Script. Ask once and keep it on this phone.
+$("driveBtn").onclick = () => {
+  const u = prompt("DriveのURL（Apps Script の /exec）", driveUrl());
+  if (u === null) return;
+  store.set("driveUrl", u.trim());
+  updateClips();
+};
 addEventListener("online", () => uploadClips());
 $("fav").onclick = async () => {
   if (rv.fav) {                                    // tap the star again: no longer a favourite
