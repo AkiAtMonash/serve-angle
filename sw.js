@@ -1,9 +1,8 @@
 // Keeps the app itself on the phone, so it opens with no connection and no PC. The reference videos
-// are left out on purpose: they are a few MB each, and a video asked for as a byte range cannot be
-// cached anyway, so an offline "並べる" would fail quietly.
+// are not shipped: only their pose data is, and the reference skeleton is drawn on its own.
 //
 // Bump CACHE when the file list changes, so an old shell is dropped.
-const CACHE = "serve-angle-v2";
+const CACHE = "serve-angle-v3";
 const SHELL = [
   "./", "./index.html", "./app.js", "./clips.js", "./coach.js", "./serve.js", "./refjob.js",
   "./estimate.js", "./guide.js", "./drive-url.js", "./refs.json", "./manifest.webmanifest",
